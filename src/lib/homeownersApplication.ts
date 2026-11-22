@@ -71,7 +71,6 @@ export const HOMEOWNERS_APPLICATION: HASection[] = [
         items: [
           { kind: "field", field: { name: "requested_effective_date_24", label: "Requested Effective Date", type: "text", maxlen: 100 } },
           { kind: "field", field: { name: "current_carrier_25", label: "Current Carrier", type: "text", maxlen: 100 } },
-          { kind: "field", field: { name: "current_policy_number_26", label: "Current Policy Number", type: "text", maxlen: 100 } },
           { kind: "field", field: { name: "current_annual_premium_27", label: "Current Annual Premium", type: "text", maxlen: 100 } },
           { kind: "field", field: { name: "years_with_current_carrier_28", label: "Years With Current Carrier", type: "text", maxlen: 100 } },
           { kind: "field", field: { name: "expiration_date_29", label: "Expiration Date", type: "text", maxlen: 100 } },
@@ -590,7 +589,6 @@ export const HA_FIELD_NAMES: string[] = [
   "state_23",
   "requested_effective_date_24",
   "current_carrier_25",
-  "current_policy_number_26",
   "current_annual_premium_27",
   "years_with_current_carrier_28",
   "expiration_date_29",

@@ -3,7 +3,7 @@ export const SITE = {
   domain: "barndoinsurance.com",
   url: "https://barndoinsurance.com",
   tagline: "Specialty Insurance for Barndominium Owners",
-  description: "Specialty insurance for barndominiums — most standard carriers decline or misclassify them. We shop the markets that write barndo coverage right: dwelling, builders risk, shop coverage, farm and ranch. Licensed in all 50 states.",
+  description: "Specialty insurance for barndominiums — most standard carriers decline or misclassify them. We shop the markets that write barndo coverage right: dwelling, builders risk, shop coverage, farm and ranch. Licensed in most states.",
   phone: "844-967-5247",
   phoneHref: "tel:+18449675247",
   phoneE164: "+18449675247",
@@ -18,7 +18,7 @@ export const SITE = {
     country: "US",
   },
   hours: "Mon–Fri 8am–5pm (MST)",
-  statesLicensed: "All 50 states",
+  statesLicensed: "Licensed in most states",
 } as const;
 
 export const SERVICES = [
@@ -144,8 +144,8 @@ We navigate this form selection for every barndo client. Getting the form right 
         a: "Same-day quotes in most cases. We need: your address, approximate square footage, year built, construction type (post-frame/steel frame/metal siding), how the structure is used, and your estimated rebuild value. We'll shop specialty markets and return options quickly.",
       },
       {
-        q: "Is barndo insurance available in all 50 states?",
-        a: "Yes — CCA is licensed in all 50 states. Barndo insurance availability varies by state, but we have access to specialty markets and surplus lines carriers that write barndominiums across the country. States with the most active barndo markets (Texas, Oklahoma, Tennessee, Alabama, Florida, Missouri) have the broadest carrier options.",
+        q: "Is barndo insurance available in my state?",
+        a: "Often, yes — CCA is licensed in most states. Barndo insurance availability varies by state, but we have access to specialty markets and surplus lines carriers that write barndominiums across the country. States with the most active barndo markets (Texas, Oklahoma, Tennessee, Alabama, Florida, Missouri) have the broadest carrier options.",
       },
       {
         q: "Does flooding or water damage count for barndominium insurance?",
@@ -486,7 +486,6 @@ An elevation certificate, prepared by a licensed surveyor, establishes your stru
 ] as const;
 
 export const STATS = [
-  { value: 50, suffix: " States", label: "Licensed Nationwide" },
   { value: 24, suffix: " Hours", label: "Quote Turnaround" },
 ] as const;
 
@@ -507,7 +506,7 @@ export const FAQS = [
   },
   {
     q: "Is barndominium insurance available in Texas, Oklahoma, and Tennessee?",
-    a: "Yes. Texas, Oklahoma, and Tennessee are among the most active barndo markets in the country. We write barndo policies in all 50 states and have placed barndo coverage across the top barndo states. State-specific carrier options vary — contact us for availability in your state.",
+    a: "Yes. Texas, Oklahoma, and Tennessee are among the most active barndo markets in the country. We write barndo policies in most states and have placed barndo coverage across the top barndo states. State-specific carrier options vary — contact us for availability in your state.",
   },
   {
     q: "What is the difference between a barndominium and a pole barn home?",
@@ -528,10 +527,9 @@ export const FAQS = [
 ] as const;
 
 export const CREDENTIALS = [
-  "Licensed in All 50 States",
+  "Licensed in Most States",
   "NPN #8608479",
   "Founded 2005",
-  "A.M. Best A+ Rated Carriers",
   "Barndo & Metal Building Specialists",
   "Builders Risk to Dwelling Transition",
 ] as const;

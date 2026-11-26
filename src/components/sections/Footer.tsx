@@ -23,7 +23,7 @@ export function Footer() {
             <p className="font-body text-sm text-white/65 leading-relaxed mb-5">
               Specialty insurance for barndominium owners &mdash; replacement cost on the steel, the
               shop and outbuildings correctly classified, and the markets standard carriers
-              won&rsquo;t write. Licensed in all 50 states since 2005.
+              won&rsquo;t write. Licensed in most states since 2005.
             </p>
             <div className="space-y-2.5">
               <a href={`mailto:${SITE.email}`} className="flex items-center gap-2 font-body text-sm text-white/65 hover:text-white transition-colors">
@@ -80,7 +80,7 @@ export function Footer() {
         <div className="border-t border-white/10 mt-12 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="font-body text-xs text-white/45 text-center md:text-left">
             © {new Date().getFullYear()} {SITE.name}. A specialty division of Contractors
-            Choice Agency · NPN #{SITE.npn} · Licensed in all 50 states.
+            Choice Agency · NPN #{SITE.npn} · Licensed in most states.
           </p>
           <div className="flex gap-6">
             <Link href="/privacy" className="font-body text-xs text-white/45 hover:text-white/70 transition-colors">Privacy</Link>

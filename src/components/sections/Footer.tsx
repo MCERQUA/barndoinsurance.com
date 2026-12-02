@@ -26,9 +26,9 @@ export function Footer() {
               won&rsquo;t write. Licensed in most states since 2005.
             </p>
             <div className="space-y-2.5">
-              <a href={`mailto:${SITE.email}`} className="flex items-center gap-2 font-body text-sm text-white/65 hover:text-white transition-colors">
-                <Mail className="w-4 h-4" />{SITE.email}
-              </a>
+              <Link href="/quote" className="flex items-center gap-2 font-body text-sm text-white/65 hover:text-white transition-colors">
+                <Mail className="w-4 h-4" />Request a Quote
+              </Link>
               <div className="flex items-start gap-2 font-body text-sm text-white/65">
                 <MapPin className="w-4 h-4 mt-0.5 flex-shrink-0" />
                 <span>{SITE.address.street}, {SITE.address.city}, {SITE.address.state} {SITE.address.zip}</span>

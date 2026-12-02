@@ -30,15 +30,15 @@ export default function QuoteSuccessPage() {
                   today.
                 </p>
                 <p className="font-body text-sm text-muted">
-                  For immediate assistance, reach us directly:
+                  Need to cover another property?
                 </p>
                 <div className="mt-5 flex flex-wrap items-center justify-center gap-4 font-body text-sm">
-                  <a
-                    href={`mailto:${SITE.email}`}
+                  <Link
+                    href="/quote"
                     className="inline-flex items-center gap-2 text-forest-green font-bold hover:underline"
                   >
-                    <Mail className="w-4 h-4" /> {SITE.email}
-                  </a>
+                    <Mail className="w-4 h-4" /> Request a Quote
+                  </Link>
                 </div>
                 <Link
                   href="/"

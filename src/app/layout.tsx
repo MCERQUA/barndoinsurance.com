@@ -27,7 +27,6 @@ const jsonLd = {
   name: SITE.name,
   description: SITE.description,
   url: SITE.url,
-  email: SITE.email,
   address: {
     "@type": "PostalAddress",
     streetAddress: SITE.address.street,

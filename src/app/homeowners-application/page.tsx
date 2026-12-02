@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckCircle, Mail, ArrowRight, Download } from "lucide-react";
+import { CheckCircle, ArrowRight, Download } from "lucide-react";
 import { Navbar } from "@/components/sections/Navbar";
 import { Footer } from "@/components/sections/Footer";
 import { FadeIn } from "@/components/animations/FadeIn";
@@ -186,13 +186,13 @@ export default function HomeownersApplicationPage() {
                   <Download className="w-4 h-4" />
                   Download Blank Application (PDF)
                 </a>
-                <a
-                  href={`mailto:${SITE.email}`}
+                <Link
+                  href="/quote"
                   className="inline-flex items-center gap-2 font-body text-sm text-white/90 hover:text-white transition-colors"
                 >
-                  <Mail className="w-4 h-4" />
-                  {SITE.email}
-                </a>
+                  <ArrowRight className="w-4 h-4" />
+                  Request a Quote
+                </Link>
               </div>
             </FadeIn>
           </div>
@@ -212,14 +212,10 @@ export default function HomeownersApplicationPage() {
                     it and be in touch, usually the same business day.
                   </p>
                   <p className="font-body text-sm text-muted mb-6">
-                    For immediate assistance, call{" "}{" "}
-                    or email{" "}
-                    <a
-                      href={`mailto:${SITE.email}`}
-                      className="text-forest-green font-bold"
-                    >
-                      {SITE.email}
-                    </a>
+                    Have another property to cover?{" "}
+                    <Link href="/quote" className="text-forest-green font-bold">
+                      Request a Quote
+                    </Link>
                   </p>
                   <Link
                     href="/"
@@ -428,8 +424,8 @@ export default function HomeownersApplicationPage() {
                 {error && (
                   <div className="rounded-lg border border-ember-orange/40 bg-ember-orange/10 px-4 py-3 mb-5">
                     <p className="font-body text-sm font-bold text-ember-orange">
-                      Something went wrong submitting your application. Please call{" "}
-                      email {SITE.email} and we&apos;ll take it from there.
+                      Something went wrong submitting your application. Please try again in a moment, or use the{" "}
+                      <Link href="/quote" className="underline">quote form</Link> and we&apos;ll take it from there.
                     </p>
                   </div>
                 )}

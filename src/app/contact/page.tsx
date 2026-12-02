@@ -104,8 +104,7 @@ export default function ContactPage() {
                       {error && (
                         <div className="rounded-lg border border-ember-orange/40 bg-ember-orange/10 px-4 py-3">
                           <p className="font-body text-sm font-bold text-ember-orange">
-                            Something went wrong — please call{" "}
-                            use the form above or email <a href={`mailto:${SITE.email}`} className="underline">{SITE.email}</a>.
+                            Something went wrong — please try again, or use the <Link href="/quote" className="underline">quote form</Link>.
                           </p>
                         </div>
                       )}
@@ -131,8 +130,8 @@ export default function ContactPage() {
                           <Mail className="w-4 h-4 text-forest-green" />
                         </div>
                         <div>
-                          <p className="font-body text-xs text-muted">Email</p>
-                          <a href={`mailto:${SITE.email}`} className="font-body font-bold text-bark hover:text-ember-orange transition-colors break-all">{SITE.email}</a>
+                          <p className="font-body text-xs text-muted">Online</p>
+                          <Link href="/quote" className="font-body font-bold text-bark hover:text-ember-orange transition-colors">Request a Quote</Link>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
@@ -160,8 +159,8 @@ export default function ContactPage() {
                 <FadeIn direction="left" delay={0.1}>
                   <div className="bg-ember-orange/10 border border-ember-orange/20 rounded-2xl p-6">
                     <p className="font-body text-sm font-bold text-ember-orange mb-2">Need a Certificate Quickly?</p>
-                    <p className="font-body text-sm text-bark mb-3">We issue certificates and additional insured endorsements same-day. Email us for fastest service.</p>
-                    <a href={`mailto:${SITE.email}`} className="font-body text-sm font-bold text-forest-green hover:text-ember-orange transition-colors">Email us now →</a>
+                    <p className="font-body text-sm text-bark mb-3">We issue certificates and additional insured endorsements same-day. Send us a request for fastest service.</p>
+                    <Link href="/quote" className="font-body text-sm font-bold text-forest-green hover:text-ember-orange transition-colors">Request a Quote →</Link>
                   </div>
                 </FadeIn>
               </div>

@@ -7,7 +7,6 @@ export const SITE = {
   phone: "844-967-5247",
   phoneHref: "tel:+18449675247",
   phoneE164: "+18449675247",
-  email: "josh@contractorschoiceagency.com",
   founded: 2005,
   npn: "8608479",
   address: {

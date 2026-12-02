@@ -4,7 +4,7 @@ import { Navbar } from "@/components/sections/Navbar";
 import { Footer } from "@/components/sections/Footer";
 import { FadeIn } from "@/components/animations/FadeIn";
 import { SITE } from "@/lib/site";
-import { CheckCircle, Phone, Mail } from "lucide-react";
+import { CheckCircle, Mail } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Quote Request Received",
@@ -33,12 +33,6 @@ export default function QuoteSuccessPage() {
                   For immediate assistance, reach us directly:
                 </p>
                 <div className="mt-5 flex flex-wrap items-center justify-center gap-4 font-body text-sm">
-                  <a
-                    href={SITE.phoneHref}
-                    className="inline-flex items-center gap-2 text-forest-green font-bold hover:underline"
-                  >
-                    <Phone className="w-4 h-4" /> {SITE.phone}
-                  </a>
                   <a
                     href={`mailto:${SITE.email}`}
                     className="inline-flex items-center gap-2 text-forest-green font-bold hover:underline"

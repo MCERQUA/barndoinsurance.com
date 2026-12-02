@@ -32,11 +32,7 @@ export function FloatingQuoteBar() {
       <div className="max-w-5xl mx-auto px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-2">
         <p className="font-body text-white text-sm text-center sm:text-left">
           <span className="font-bold">Our agents are working on quotes now.</span>{" "}
-          Submit online to get in the queue faster — or call{" "}
-          <a href={`tel:${SITE.phoneE164}`} className="pointer-events-auto font-bold text-ember-orange hover:text-amber-300 transition-colors whitespace-nowrap">
-            {SITE.phone}
-          </a>
-          .
+          Submit online to get in the queue faster.
         </p>
         <Link
           href="/quote"

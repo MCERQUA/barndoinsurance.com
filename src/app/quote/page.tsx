@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CheckCircle, Phone } from "lucide-react";
+import { CheckCircle } from "lucide-react";
 import { Navbar } from "@/components/sections/Navbar";
 import { Footer } from "@/components/sections/Footer";
 import { FadeIn } from "@/components/animations/FadeIn";
@@ -40,18 +40,6 @@ export default function QuotePage() {
               </div>
 
               <aside className="space-y-5">
-                <FadeIn direction="left">
-                  <div className="bg-forest-green rounded-2xl p-7">
-                    <h3 className="font-heading text-lg text-white font-bold mb-3">Prefer to Call?</h3>
-                    <p className="font-body text-white/70 text-sm mb-4">
-                      Our barndominium insurance specialists are ready to help you now.
-                    </p>
-                    <a href={SITE.phoneHref} className="flex items-center gap-2 text-ember-orange font-body font-bold">
-                      <Phone className="w-4 h-4" />{SITE.phone}
-                    </a>
-                    <p className="font-body text-white/50 text-xs mt-2">{SITE.hours}</p>
-                  </div>
-                </FadeIn>
                 <FadeIn direction="left" delay={0.05}>
                   <div className="bg-white rounded-2xl border border-border p-6">
                     <h3 className="font-body text-xs font-bold uppercase tracking-widest text-muted mb-4">

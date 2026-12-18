@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CheckCircle } from "lucide-react";
 import { Navbar } from "@/components/sections/Navbar";
@@ -5,6 +6,10 @@ import { Footer } from "@/components/sections/Footer";
 import { FadeIn } from "@/components/animations/FadeIn";
 import { SITE } from "@/lib/site";
 import { QuoteForm } from "@/components/forms/QuoteForm";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "https://barndoinsurance.com/quote" },
+};
 
 export default function QuotePage() {
   return (

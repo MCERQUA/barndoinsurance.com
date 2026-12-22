@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, MapPin, Warehouse } from "lucide-react";
+import { Mail, MapPin, Phone, Warehouse } from "lucide-react";
 import { SITE, SERVICES, NAV_LINKS } from "@/lib/site";
 
 export function Footer() {
@@ -29,6 +29,9 @@ export function Footer() {
               <Link href="/quote" className="flex items-center gap-2 font-body text-sm text-white/65 hover:text-white transition-colors">
                 <Mail className="w-4 h-4" />Request a Quote
               </Link>
+              <a href={SITE.phoneHref} className="flex items-center gap-2 font-body text-sm text-white/65 hover:text-white transition-colors">
+                <Phone className="w-4 h-4" />{SITE.phone}
+              </a>
               <div className="flex items-start gap-2 font-body text-sm text-white/65">
                 <MapPin className="w-4 h-4 mt-0.5 flex-shrink-0" />
                 <span>{SITE.address.street}, {SITE.address.city}, {SITE.address.state} {SITE.address.zip}</span>

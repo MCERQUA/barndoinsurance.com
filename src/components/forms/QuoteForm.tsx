@@ -1,11 +1,14 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { US_STATES } from "@/lib/quote-form-options";
+import { SITE } from "@/lib/site";
 import {
   SECTIONS, MAILING_COPY, effectiveValues, validate, isVisible, isRequired,
   type Def, type Problem, type Values, type Ctx,
 } from "./quote-fields";
+import { PARTIAL_MESSAGE, statusFields } from "@/lib/quote/partial";
+import { loadQuoteDraft, saveQuoteDraft, clearQuoteDraft, type QuoteDraft } from "@/lib/quote/quoteDraft";
 
 /*
  * /quote - ACORD-complete homeowners / barndominium quote request (Mike 2026-11-17).
@@ -194,14 +197,128 @@ export function QuoteForm() {
   };
   const ctx: Ctx = { today };
 
+  // ---- partial send + on-device draft (partial-save rollout; the CCA pattern proven live
+  // 2026-12-23). A partial is the visitor's "send what I have so far": the same field set a
+  // complete send posts, with the two _info keys appended. Date-of-birth and driver's-license
+  // values are never drafted and never in a partial (host rule); the attestation checkbox is
+  // blanked in a partial because it only means something on a complete send; complete sends
+  // are unchanged apart from carrying the status pair.
+  const SENSITIVE = ["dateOfBirth", "coApplicantDateOfBirth", "driverLicenseNumber"];
+  const [partialBtn, setPartialBtn] = useState<"idle" | "sending" | "sent">("idle");
+  const [partialResult, setPartialResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const [sensitiveRestoreNote, setSensitiveRestoreNote] = useState(false);
+  const [resume, setResume] = useState<QuoteDraft | null>(null);
+  const [resumeOpen, setResumeOpen] = useState(false);
+  const hydrated = useRef(false); // autosave stays off until the restore decision was made
+  const partialResultRef = useRef<HTMLDivElement | null>(null);
+
+  const nameGiven = (values.name ?? "").trim() !== "";
+  const contactTyped = (values.phone ?? "").trim() !== "" || (values.email ?? "").trim() !== "";
+  const emailInvalid = (values.email ?? "").trim() !== "" && problems.some((x) => x.name === "email");
+  const canPartial = nameGiven && contactTyped && !emailInvalid;
+  const hasAnyAnswer = Object.values(values).some((val) => String(val ?? "").trim() !== "");
+
+  // The missing list comes from the full validation (problems), never from the DOM: every
+  // still-empty item a complete send would refuse, in validation order. A ";" inside a
+  // label becomes "," in the list only; the visible label is unchanged.
+  const missingLabels = () =>
+    problems.filter((x) => String(values[x.name] ?? "").trim() === "").map((x) => x.label.replace(/;/g, ","));
+
+  // Any answer change re-arms a Sent button.
+  useEffect(() => {
+    setPartialBtn((s) => (s === "sent" ? "idle" : s));
+  }, [values]);
+
+  // Bring the partial result into view when it appears.
+  useEffect(() => {
+    if (!partialResult) return;
+    let behavior: ScrollBehavior = "smooth";
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) behavior = "auto";
+    } catch { /* keep smooth */ }
+    partialResultRef.current?.scrollIntoView({ block: "nearest", behavior });
+  }, [partialResult]);
+
+  // Draft restore: the visitor chooses; autosave stays off until they do.
+  useEffect(() => {
+    const d = loadQuoteDraft();
+    if (d && Object.keys(d.data).length > 0) {
+      setResume(d);
+      setResumeOpen(true);
+      return;
+    }
+    hydrated.current = true;
+  }, []);
+
+  // Autosave on every change. Sensitive values are never saved; the draft expires after
+  // 30 days (checked on load) and is cleared by a full submit.
+  useEffect(() => {
+    if (!hydrated.current) return;
+    saveQuoteDraft(values as Record<string, string>, SENSITIVE);
+  }, [values]);
+
+  const continueDraft = () => {
+    if (resume) {
+      const known = new Set<string>(["notes", "applicantAttestation"]);
+      for (const sec of SECTIONS) for (const d of sec.defs) known.add(d.name);
+      const next: Record<string, string> = { ...values };
+      for (const [k, val] of Object.entries(resume.data)) {
+        if (SENSITIVE.includes(k)) continue; // belt and braces: never saved either
+        if (known.has(k)) next[k] = val;
+      }
+      setValues(next);
+      setSensitiveRestoreNote(true); // sensitive values were never saved: type them again
+    }
+    setResumeOpen(false);
+    setResume(null);
+    hydrated.current = true;
+  };
+  const startOver = () => {
+    clearQuoteDraft();
+    setResumeOpen(false);
+    setResume(null);
+    hydrated.current = true;
+  };
+
+  const sendPartial = async () => {
+    setPartialBtn("sending");
+    setPartialResult(null);
+    try {
+      const payload: Record<string, string> = {};
+      for (const [k, val] of Object.entries(effectiveValues(values, today))) payload[k] = String(val ?? "");
+      payload.applicantAttestation = ""; // an attestation to completeness belongs to a complete send only
+      const sensitiveLabels: Record<string, string> = {
+        dateOfBirth: "Date of birth", coApplicantDateOfBirth: "Co-applicant date of birth", driverLicenseNumber: "Driver license number",
+      };
+      const typedSensitive = SENSITIVE.filter((k) => String(values[k] ?? "").trim() !== "");
+      for (const k of SENSITIVE) payload[k] = ""; // never in a partial; complete sends are unchanged
+      const labels = [...missingLabels()];
+      for (const k of typedSensitive) labels.push(`${sensitiveLabels[k] ?? k} (entered, not included in a partial)`);
+      Object.assign(payload, statusFields("partial", labels));
+      const res = await fetch("/__forms.html", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ "form-name": FORM_NAME, ...payload }).toString(),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      setPartialResult({ ok: true, text: PARTIAL_MESSAGE });
+      setPartialBtn("sent");
+    } catch {
+      setPartialResult({ ok: false, text: `Something went wrong sending what you have. Please call us at ${SITE.phone} or try again.` });
+      setPartialBtn("idle");
+    }
+  };
+
   function onSubmit(ev: FormEvent<HTMLFormElement>) {
     setAttempted(true);
     if (!valid) {
       ev.preventDefault();
       const first = problems[0];
       if (first) (document.getElementsByName(first.name)[0] as HTMLElement | undefined)?.focus();
+      return;
     }
-    // valid: fall through to the native POST so Netlify Forms receives it.
+    clearQuoteDraft(); // a full submit clears the saved draft
+    // fall through to the native POST so Netlify Forms receives it.
   }
 
   const renderDef = (def: Def) => {
@@ -220,9 +337,37 @@ export function QuoteForm() {
       onSubmit={onSubmit}
     >
       <input type="hidden" name="form-name" value={FORM_NAME} />
+      {/* every send carries the status pair; the native POST is otherwise unchanged */}
+      <input type="hidden" name="_info_submission_status" value="complete" />
+      <input type="hidden" name="_info_missing_fields" value="" />
       <p className="hidden">
         <label>Don&apos;t fill this out if you&apos;re human: <input name="bot-field" /></label>
       </p>
+
+      {/* Draft restore (partial-save rollout): the visitor chooses; autosave stays off until
+          they do, so their choice is respected. */}
+      {resumeOpen && resume && (
+        <div className="bg-white border border-border rounded-lg p-4 font-body text-sm text-bark" role="status" data-testid="resume-prompt">
+          <p>
+            <b>Continue where you left off?</b> Your answers from {new Date(resume.savedAt).toLocaleDateString()} are still on this device.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            <button type="button" data-testid="resume-continue" onClick={continueDraft}
+              className="min-h-[44px] px-4 py-2 rounded-lg border-2 border-forest-green/40 font-bold text-sm text-bark bg-white hover:bg-forest-green-50">
+              Continue where I left off
+            </button>
+            <button type="button" data-testid="resume-start-over" onClick={startOver}
+              className="min-h-[44px] px-4 py-2 rounded-lg border border-border font-bold text-sm text-bark bg-white hover:bg-forest-green-50">
+              Start over
+            </button>
+          </div>
+        </div>
+      )}
+      {sensitiveRestoreNote && !(values.driverLicenseNumber ?? "").trim() && (
+        <p className="font-body text-xs text-muted" data-testid="sensitive-restore-note">
+          For your security the date of birth and driver&apos;s license number are not saved on this device — please type them again.
+        </p>
+      )}
 
       <div className="bg-forest-green-50 border border-forest-green/30 rounded-lg p-4" role="note" data-testid="quote-notice">
         <p className="font-body text-sm text-bark font-bold">
@@ -288,6 +433,30 @@ export function QuoteForm() {
       >
         Get My Barndo Insurance Quote →
       </button>
+
+      {/* Partial send (partial-save rollout): a name plus a phone or an email is enough to
+          send what is filled so far. The result renders directly underneath and scrolls
+          into view; the native complete POST is unchanged. */}
+      {canPartial && (
+        <div className="mt-3" data-testid="partial-after-contact">
+          <button type="button" data-testid="send-partial" disabled={partialBtn === "sending"} onClick={() => { void sendPartial(); }}
+            className="w-full min-h-[44px] px-6 py-3 font-body font-semibold rounded-lg border-2 border-forest-green/40 text-bark bg-white hover:bg-forest-green-50 disabled:opacity-50">
+            {partialBtn === "sending" ? "Sending..." : partialBtn === "sent" ? "Sent" : "Send what I have so far"}
+          </button>
+          {partialResult && (
+            <div ref={partialResultRef} style={{ scrollMarginTop: "96px", scrollMarginBottom: "120px" }}
+              role={partialResult.ok ? "status" : "alert"} data-testid="partial-result"
+              className={`mt-3 px-4 py-3 rounded-lg font-body text-sm font-medium border ${partialResult.ok ? "border-forest-green/40 bg-forest-green-50 text-bark" : "border-red-300 bg-red-50 text-red-700"}`}>
+              {partialResult.text}
+            </div>
+          )}
+        </div>
+      )}
+      {!canPartial && hasAnyAnswer && (
+        <p className="font-body text-xs text-muted" data-testid="partial-blocked-note">
+          Add your full legal name and a phone number or email, and you can send what you have so far.
+        </p>
+      )}
       {!valid && (
         <div className="font-body text-xs text-muted" data-testid="quote-missing" aria-live="polite">
           <p className="font-bold text-bark mb-1">Still needed before you can submit ({problems.length}):</p>

@@ -203,7 +203,9 @@ export function QuoteForm() {
   // values are never drafted and never in a partial (host rule); the attestation checkbox is
   // blanked in a partial because it only means something on a complete send; complete sends
   // are unchanged apart from carrying the status pair.
-  const SENSITIVE = ["dateOfBirth", "coApplicantDateOfBirth", "driverLicenseNumber"];
+  // josh-sms mail 101 rule, every form: any "accurate and complete" / signature box is never
+  // sent in a partial, never drafted, and never restored as ticked from a draft.
+  const SENSITIVE = ["dateOfBirth", "coApplicantDateOfBirth", "driverLicenseNumber", "applicantAttestation"];
   const [partialBtn, setPartialBtn] = useState<"idle" | "sending" | "sent">("idle");
   const [partialResult, setPartialResult] = useState<{ ok: boolean; text: string } | null>(null);
   const [sensitiveRestoreNote, setSensitiveRestoreNote] = useState(false);
@@ -259,7 +261,7 @@ export function QuoteForm() {
 
   const continueDraft = () => {
     if (resume) {
-      const known = new Set<string>(["notes", "applicantAttestation"]);
+      const known = new Set<string>(["notes"]);
       for (const sec of SECTIONS) for (const d of sec.defs) known.add(d.name);
       const next: Record<string, string> = { ...values };
       for (const [k, val] of Object.entries(resume.data)) {
@@ -290,7 +292,7 @@ export function QuoteForm() {
       const sensitiveLabels: Record<string, string> = {
         dateOfBirth: "Date of birth", coApplicantDateOfBirth: "Co-applicant date of birth", driverLicenseNumber: "Driver license number",
       };
-      const typedSensitive = SENSITIVE.filter((k) => String(values[k] ?? "").trim() !== "");
+      const typedSensitive = SENSITIVE.filter((k) => k !== "applicantAttestation" && String(values[k] ?? "").trim() !== "");
       for (const k of SENSITIVE) payload[k] = ""; // never in a partial; complete sends are unchanged
       const labels = [...missingLabels()];
       for (const k of typedSensitive) labels.push(`${sensitiveLabels[k] ?? k} (entered, not included in a partial)`);
